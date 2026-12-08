@@ -12,53 +12,33 @@
             "Q188509": { label: "Suburb", osmTags: { place: ['suburb'] } },
             "Q3957": { label: "Town", osmTags: { place: ['town'] } },
             "Q532": { label: "Village", osmTags: { place: ['village'] } },
-            "Q5084": { label: "Hamlet", osmTags: { place: ['hamlet', 'isolated_dwelling'] } },
-            "Q486972": { label: "Human Settlement" },
-            "Q329683": { label: "Industrial zone" },
+            "Q5084": { label: "Hamlet", osmTags: { place: ['hamlet', 'isolated_dwelling'] }, suggestionKeywords: ['landsby'], suggestionPriority: 1 },
+            "Q486972": { label: "Human Settlement", suggestionKeywords: ['bebyggelse'], suggestionPriority: 2 },
+            "Q329683": { label: "Industrial zone", suggestionKeywords: ['industriområde'], suggestionPriority: 3 },
             "Q12336407": { label: "Holiday home area" },
-            "Q54050": { label: "Hill", osmTags: { natural: ['hill', 'peak'] } },
-            "Q131596": { label: "Farm", osmTags: { landuse: ['farmyard'] } },
-            "Q12280": { label: "Bridge", osmTags: { bridge: ['*'], man_made: ['bridge'] } },
-            "Q1681353": { label: "Bog", osmTags: { wetland: ['bog'] } },
-            "Q188869": { label: "Field" },
+            "Q54050": { label: "Hill", osmTags: { natural: ['hill', 'peak'] }, suggestionKeywords: ['bakke'], suggestionPriority: 7 },
+            "Q131596": { label: "Farm", osmTags: { landuse: ['farmyard'] }, suggestionKeywords: ['gård'], suggestionPriority: 0 },
+            "Q12280": { label: "Bridge", osmTags: { bridge: ['*'], man_made: ['bridge'] }, suggestionKeywords: ['bro'], suggestionPriority: 13 },
+            "Q1681353": { label: "Bog", osmTags: { wetland: ['bog'] }, suggestionKeywords: ['mose'], suggestionPriority: 8 },
+            "Q188869": { label: "Field", suggestionKeywords: ['mark'], suggestionPriority: 9 },
             "Q7777019": { label: "Meadow", osmTags: { landuse: ['meadow'] } },
             "Q41176": { label: "Building", osmTags: { building: ['*'] } },
-            "Q3947": { label: "House" },
+            "Q3947": { label: "House", suggestionKeywords: ['hus'], suggestionPriority: 15 },
             "Q879050": { label: "Manor house" },
             "Q1371789": { label: "Summer house" },
-            "Q38720": { label: "Windmill" },
-            "Q185187": { label: "Watermill" },
-            "Q4421": { label: "Forest", osmTags: { landuse: ['forest'] } },
-            "Q23397": { label: "Lake", osmTags: { water: ['lake'] } },
-            "Q355304": { label: "Watercourse" },
-            "Q39816": { label: "Valley" },
-            "Q40080": { label: "Beach" },
+            "Q38720": { label: "Windmill", suggestionKeywords: ['mølle'], suggestionPriority: 5 },
+            "Q185187": { label: "Watermill", suggestionKeywords: ['vandmølle'], suggestionPriority: 4 },
+            "Q4421": { label: "Forest", osmTags: { landuse: ['forest'] }, suggestionKeywords: ['skov'], suggestionPriority: 6 },
+            "Q23397": { label: "Lake", osmTags: { water: ['lake'] }, suggestionKeywords: ['sø'], suggestionPriority: 10 },
+            "Q355304": { label: "Watercourse", suggestionKeywords: ['vandløb'], suggestionPriority: 11 },
+            "Q39816": { label: "Valley", suggestionKeywords: ['dal'], suggestionPriority: 14 },
+            "Q40080": { label: "Beach", suggestionKeywords: ['strand'], suggestionPriority: 16 },
             "Q22698": { label: "Park", osmTags: { leisure: ['park'] } },
-            "Q16970": { label: "Church" },
+            "Q16970": { label: "Church", suggestionKeywords: ['kirke'], suggestionPriority: 12 },
             "Q2221906": { label: "Geographic location" },
         };
 
         const osmTagPriority = ['place', 'landuse', 'natural', 'water', 'wetland', 'leisure', 'building', 'bridge', 'man_made'];
-
-        const subtypeSuggestions = [
-            { key: 'gård', q: 'Q131596' },
-            { key: 'landsby', q: 'Q5084' },
-            { key: 'bebyggelse', q: 'Q486972' },
-            { key: 'industriområde', q: 'Q329683' },
-            { key: 'vandmølle', q: 'Q185187' },
-            { key: 'mølle', q: 'Q38720' },
-            { key: 'skov', q: 'Q4421' },
-            { key: 'bakke', q: 'Q54050' },
-            { key: 'mose', q: 'Q1681353' },
-            { key: 'mark', q: 'Q188869' },
-            { key: 'sø', q: 'Q23397' },
-            { key: 'vandløb', q: 'Q355304' },
-            { key: 'kirke', q: 'Q16970' },
-            { key: 'bro', q: 'Q12280' },
-            { key: 'dal', q: 'Q39816' },
-            { key: 'hus', q: 'Q3947' },
-            { key: 'strand', q: 'Q40080' },
-        ];
 
         function getOSMTags(element) {
             const tags = {};
@@ -647,9 +627,12 @@
 
                 // Only first match counts; order matters (e.g. 'gård' before 'sø')
                 let found = null;
-                for (let i = 0; i < subtypeSuggestions.length; i++) {
-                    if (desc.indexOf(subtypeSuggestions[i].key) !== -1) {
-                        found = subtypeSuggestions[i];
+                const suggestionLocations = Object.entries(locations)
+                    .filter(([, details]) => details.suggestionKeywords)
+                    .sort(([, a], [, b]) => a.suggestionPriority - b.suggestionPriority);
+                for (const [q, details] of suggestionLocations) {
+                    if (details.suggestionKeywords.some(key => desc.includes(key))) {
+                        found = { q };
                         break;
                     }
                 }
