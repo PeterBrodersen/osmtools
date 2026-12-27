@@ -48,7 +48,7 @@ function checkLine ($url, $lineq) {
 }
 
 function extractDate($label, $content) {
-	$pattern = '_<tr><td.*?>' . preg_quote($label, '_') . '</td><td.*?>(\d+)(\.(\d\d)\.(\d\d))?</td></tr>_';
+	$pattern = '_<dt>' . preg_quote($label, '_') . '</dt><dd>(\d+)(\.(\d\d)\.(\d\d))?</dd>_';
 	if ( ! preg_match($pattern, $content, $match) ) {
 		return '';
 	}
@@ -81,7 +81,7 @@ function checkURL ($url, $lineq = "") {
 	$start = extractDate('Åbnet', $content);
 	$end = extractDate('Nedlagt', $content);
 	$removed = extractDate('Nedrevet', $content);
-	if ( ! preg_match('_<td.*?>GPS koordinater</td><td.*?>(\d+\.\d+,\d+\.\d+)</td>_', $content, $match) ) {
+	if ( ! preg_match('_<dt>GPS koordinater</dt><dd>(\d+\.\d+,\d+\.\d+)</dd>_', $content, $match) ) {
 		return 'Error: No coordinates';
 	}
 	$coordinates = '@' . str_replace(',','/',$match[1]);
