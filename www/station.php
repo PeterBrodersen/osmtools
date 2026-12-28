@@ -81,6 +81,10 @@ function checkURL ($url, $lineq = "") {
 	$start = extractDate('Åbnet', $content);
 	$end = extractDate('Nedlagt', $content);
 	$removed = extractDate('Nedrevet', $content);
+	$address = '';
+	if ( preg_match('_<dt>Adresse</dt><dd>(.*?)</dd>_s', $content, $match) ) {
+		$address = trim(html_entity_decode(strip_tags($match[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+	}
 	if ( ! preg_match('_<dt>GPS koordinater</dt><dd>(\d+\.\d+,\d+\.\d+)</dd>_', $content, $match) ) {
 		return 'Error: No coordinates';
 	}
@@ -97,6 +101,7 @@ function checkURL ($url, $lineq = "") {
 	if ($start) $result .= "LAST\tP1619\t" . $start . "\tS854\t\"" . htmlspecialchars($url) ."\"\n";
 	if ($end) $result .= "LAST\tP3999\t" . $end . "\tS854\t\"" . htmlspecialchars($url) ."\"\n";
 	if ($removed) $result .= "LAST\tP576\t" . $removed . "\tP1534\tQ331483\tS854\t\"" . htmlspecialchars($url) ."\"\n";
+	if ($address) $result .= "LAST\tP6375\tda:\"" . str_replace('"', '\\"', $address) . "\"\tS854\t\"" . htmlspecialchars($url) ."\"\n";
 	$result .= "LAST\tP625\t" . $coordinates . "\tS854\t\"" . htmlspecialchars($url) ."\"\n";
 
 	return $result;
